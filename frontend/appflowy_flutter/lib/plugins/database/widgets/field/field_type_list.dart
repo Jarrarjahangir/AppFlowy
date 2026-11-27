@@ -21,8 +21,7 @@ const List<FieldType> _supportedFieldTypes = [
   FieldType.LastEditedTime,
   FieldType.CreatedTime,
   FieldType.Relation,
-  FieldType.Summary,
-  FieldType.Translate,
+  // Local-only build: AI field types (Summary, Translate) removed.
   // FieldType.Time,
 ];
 

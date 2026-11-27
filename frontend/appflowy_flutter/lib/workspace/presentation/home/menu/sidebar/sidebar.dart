@@ -406,7 +406,7 @@ class _SidebarState extends State<_Sidebar> {
             const VSpace(8),
 
             _renderUpgradeSpaceButton(menuHorizontalInset),
-            _buildUpgradeApplicationButton(menuHorizontalInset),
+            // Local-only build: no auto-update prompt (it would replace this build).
 
             const VSpace(8),
             Padding(
@@ -492,6 +492,7 @@ class _SidebarState extends State<_Sidebar> {
           );
   }
 
+  // ignore: unused_element
   Widget _buildUpgradeApplicationButton(EdgeInsets menuHorizontalInset) {
     return ValueListenableBuilder(
       valueListenable: _muteUpdateButton,

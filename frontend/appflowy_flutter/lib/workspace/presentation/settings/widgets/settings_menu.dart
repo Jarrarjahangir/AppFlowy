@@ -1,6 +1,5 @@
 import 'package:appflowy/generated/flowy_svgs.g.dart';
 import 'package:appflowy/generated/locale_keys.g.dart';
-import 'package:appflowy/shared/feature_flags.dart';
 import 'package:appflowy/workspace/application/settings/settings_dialog_bloc.dart';
 import 'package:appflowy/workspace/presentation/settings/widgets/settings_menu_element.dart';
 import 'package:appflowy_backend/protobuf/flowy-user/protobuf.dart';
@@ -61,17 +60,6 @@ class SettingsMenu extends StatelessWidget {
               icon: const FlowySvg(FlowySvgs.settings_page_workspace_m),
               changeSelectedPage: changeSelectedPage,
             ),
-            if (FeatureFlag.membersSettings.isOn &&
-                userProfile.workspaceType == WorkspaceTypePB.ServerW &&
-                currentUserRole != null &&
-                currentUserRole != AFRolePB.Guest)
-              SettingsMenuElement(
-                page: SettingsPage.member,
-                selectedPage: currentPage,
-                label: LocaleKeys.settings_appearance_members_label.tr(),
-                icon: const FlowySvg(FlowySvgs.settings_page_users_m),
-                changeSelectedPage: changeSelectedPage,
-              ),
             SettingsMenuElement(
               page: SettingsPage.manageData,
               selectedPage: currentPage,
@@ -87,54 +75,12 @@ class SettingsMenu extends StatelessWidget {
               changeSelectedPage: changeSelectedPage,
             ),
             SettingsMenuElement(
-              page: SettingsPage.cloud,
-              selectedPage: currentPage,
-              label: LocaleKeys.settings_menu_cloudSettings.tr(),
-              icon: const FlowySvg(FlowySvgs.settings_page_cloud_m),
-              changeSelectedPage: changeSelectedPage,
-            ),
-            SettingsMenuElement(
               page: SettingsPage.shortcuts,
               selectedPage: currentPage,
               label: LocaleKeys.settings_shortcutsPage_menuLabel.tr(),
               icon: const FlowySvg(FlowySvgs.settings_page_keyboard_m),
               changeSelectedPage: changeSelectedPage,
             ),
-            SettingsMenuElement(
-              page: SettingsPage.ai,
-              selectedPage: currentPage,
-              label: LocaleKeys.settings_aiPage_menuLabel.tr(),
-              icon: const FlowySvg(
-                FlowySvgs.settings_page_ai_m,
-              ),
-              changeSelectedPage: changeSelectedPage,
-            ),
-            if (userProfile.workspaceType == WorkspaceTypePB.ServerW &&
-                currentUserRole != null &&
-                currentUserRole != AFRolePB.Guest)
-              SettingsMenuElement(
-                page: SettingsPage.sites,
-                selectedPage: currentPage,
-                label: LocaleKeys.settings_sites_title.tr(),
-                icon: const FlowySvg(FlowySvgs.settings_page_earth_m),
-                changeSelectedPage: changeSelectedPage,
-              ),
-            if (FeatureFlag.planBilling.isOn && isBillingEnabled) ...[
-              SettingsMenuElement(
-                page: SettingsPage.plan,
-                selectedPage: currentPage,
-                label: LocaleKeys.settings_planPage_menuLabel.tr(),
-                icon: const FlowySvg(FlowySvgs.settings_page_plan_m),
-                changeSelectedPage: changeSelectedPage,
-              ),
-              SettingsMenuElement(
-                page: SettingsPage.billing,
-                selectedPage: currentPage,
-                label: LocaleKeys.settings_billingPage_menuLabel.tr(),
-                icon: const FlowySvg(FlowySvgs.settings_page_credit_card_m),
-                changeSelectedPage: changeSelectedPage,
-              ),
-            ],
             if (kDebugMode)
               SettingsMenuElement(
                 // no need to translate this page

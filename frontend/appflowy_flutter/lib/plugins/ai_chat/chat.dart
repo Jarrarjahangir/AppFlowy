@@ -45,8 +45,9 @@ class AIChatPluginBuilder extends PluginBuilder {
 }
 
 class AIChatPluginConfig implements PluginConfig {
+  // Local-only build: AI Chat is hidden from the "new page" menus.
   @override
-  bool get creatable => true;
+  bool get creatable => false;
 }
 
 class AIChatPagePlugin extends Plugin {

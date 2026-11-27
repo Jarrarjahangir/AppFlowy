@@ -61,10 +61,7 @@ List<SelectionMenuItem> _defaultSlashMenuItems({
   bool isEmpty = false,
 }) {
   return [
-    // ai
-    if (!isEmpty) continueWritingSlashMenuItem,
-    aiWriterSlashMenuItem,
-
+    // Local-only build: AI slash menu items removed.
     paragraphSlashMenuItem,
 
     // heading 1-3

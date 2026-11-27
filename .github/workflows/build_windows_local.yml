@@ -1,0 +1,76 @@
+name: Build Windows (local-only)
+
+on:
+  push:
+    branches: [local-only-build]
+  workflow_dispatch:
+
+env:
+  FLUTTER_VERSION: "3.27.4"
+  RUST_TOOLCHAIN: "1.85"
+  APP_VERSION: "0.11.4-local"
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install Rust
+        shell: pwsh
+        run: |
+          rustup toolchain install $env:RUST_TOOLCHAIN --profile minimal
+          rustup target add x86_64-pc-windows-msvc --toolchain $env:RUST_TOOLCHAIN
+          rustup default $env:RUST_TOOLCHAIN
+
+      - name: Cache cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: frontend/rust-lib
+
+      - name: Install build tools
+        shell: pwsh
+        working-directory: frontend
+        run: |
+          vcpkg integrate install
+          cargo install --locked cargo-make --version 0.37.15
+          cargo install --locked duckscript_cli
+          "$env:LOCALAPPDATA\Pub\Cache\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
+      - name: Build AppFlowy
+        shell: pwsh
+        working-directory: frontend
+        env:
+          CARGO_NET_GIT_FETCH_WITH_CLI: "true"
+        run: |
+          flutter config --enable-windows-desktop
+          dart ./scripts/flutter_release_build/build_flowy.dart exclude-directives . $env:APP_VERSION
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          cargo make --env APP_VERSION=$env:APP_VERSION --profile production-windows-x86 appflowy
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          dart ./scripts/flutter_release_build/build_flowy.dart include-directives . $env:APP_VERSION
+
+      - name: Check output
+        shell: pwsh
+        run: |
+          Get-ChildItem frontend\appflowy_flutter\product -Recurse | Select-Object FullName, Length | Format-Table -AutoSize | Out-String -Width 300
+          $exe = Get-ChildItem frontend\appflowy_flutter\product -Recurse -Filter AppFlowy.exe | Select-Object -First 1
+          if (-not $exe) { throw "AppFlowy.exe not found" }
+          "APP_DIR=$(Split-Path $exe.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+
+      - name: Upload app
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppFlowy-Local-Windows
+          path: ${{ env.APP_DIR }}
+          if-no-files-found: error
+          retention-days: 30

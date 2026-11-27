@@ -93,10 +93,8 @@ class _AppFlowyEditorPageState extends State<AppFlowyEditorPage>
     ..._buildFindAndReplaceCommands(),
   ];
 
+  // Local-only build: AI toolbar buttons removed.
   final List<ToolbarItem> toolbarItems = [
-    improveWritingItem,
-    group0PaddingItem,
-    aiWriterItem,
     customTextHeadingItem,
     buildPaddingPlaceholderItem(
       1,
